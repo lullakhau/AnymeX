@@ -1,6 +1,4 @@
 import 'package:anymex/l10n/l10n_extension.dart';
-import 'dart:ui';
-
 import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/controllers/settings/methods.dart';
 import 'package:anymex/controllers/settings/settings.dart';
@@ -13,6 +11,7 @@ import 'package:anymex/screens/profile/profile_page.dart';
 import 'package:anymex/screens/search/search_view.dart';
 import 'package:anymex/screens/library/controller/library_controller.dart';
 import 'package:anymex/utils/function.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_animated_logo.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_badge.dart';
@@ -28,6 +27,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_iconly/flutter_iconly.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 enum PageType { manga, anime, home, novel, library, extensions, history, stats }
 
@@ -1128,63 +1128,44 @@ class _FloatingHeaderWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final settings = Get.find<Settings>();
-    final RxBool translucent = settings.transculentBar.obs;
     final isDesktop = MediaQuery.sizeOf(context).width > 600;
 
-    final borderRadius = BorderRadius.circular(
-      isDesktop ? 24.multiplyRadius() : 28.multiplyRadius(),
-    );
+    final radiusValue =
+        isDesktop ? 24.0.multiplyRadius() : 28.0.multiplyRadius();
 
-    return Container(
-      margin: margin ??
+    return Padding(
+      padding: margin ??
           EdgeInsets.symmetric(
             horizontal: isDesktop ? 24 : 16,
             vertical: 8,
           ),
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        border: Border.all(
-          color: theme.colorScheme.onSurface.opaque(0.08, iReallyMeanIt: true),
-          width: 0.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.opaque(0.08, iReallyMeanIt: true),
-            blurRadius: 24,
-            spreadRadius: 0,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: theme.colorScheme.primary.opaque(0.04, iReallyMeanIt: true),
-            blurRadius: 40,
-            spreadRadius: -8,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: Obx(() {
-          final isTranslucent = translucent.value;
-          return BackdropFilter(
-            filter: isTranslucent
-                ? ImageFilter.blur(sigmaX: 10, sigmaY: 10)
-                : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: isTranslucent
-                    ? theme.colorScheme.surfaceContainer.withValues(alpha: 0.20)
-                    : theme.colorScheme.surfaceContainer
-                        .withValues(alpha: 0.92),
-                borderRadius: borderRadius,
-              ),
-              child: child,
+      child: Obx(() {
+        final isTranslucent = settings.transculentBar;
+        return AnymeXGlass.surface(
+          context: context,
+          borderRadius: radiusValue,
+          quality:
+              isTranslucent ? GlassQuality.premium : GlassQuality.minimal,
+          glassOpacity: isTranslucent ? null : 0.92,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.16 : 0.08),
+              blurRadius: 22,
+              offset: const Offset(0, 4),
             ),
-          );
-        }),
-      ),
+            BoxShadow(
+              color: theme.colorScheme.primary.opaque(0.05, iReallyMeanIt: true),
+              blurRadius: 36,
+              spreadRadius: -8,
+              offset: const Offset(0, 8),
+            ),
+          ],
+          child: child,
+        );
+      }),
     );
   }
 }

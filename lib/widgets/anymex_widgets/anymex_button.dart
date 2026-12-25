@@ -1,11 +1,13 @@
 import 'package:anymex/controllers/settings/methods.dart';
 import 'package:anymex/controllers/settings/settings.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:blur/blur.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 enum ButtonVariant { simple, outline }
 
@@ -203,20 +205,16 @@ class AnymeXButton2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: context.colors.outline.opaque(0.2, iReallyMeanIt: true),
-        ),
-        color: context.colors.surfaceContainer.opaque(0.5, iReallyMeanIt: true),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+    final isSolid =
+        InheritedGlassSurfaceStyle.maybeOf(context) == GlassSurfaceStyle.solid;
+
+    final inner = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          height: 50,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -240,6 +238,29 @@ class AnymeXButton2 extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    if (isSolid) {
+      return Container(
+        height: 50,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: context.colors.outline.opaque(0.18, iReallyMeanIt: true),
+          ),
+          color:
+              context.colors.surfaceContainer.opaque(0.65, iReallyMeanIt: true),
+        ),
+        child: inner,
+      );
+    }
+
+    return AnymeXGlass.surface(
+      context: context,
+      borderRadius: 18,
+      quality: GlassQuality.standard,
+      isInteractive: true,
+      child: inner,
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:anymex/l10n/l10n_extension.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_iconly/flutter_iconly.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class AnymeXSearchBar extends StatefulWidget {
   final TextEditingController? controller;
@@ -76,6 +78,8 @@ class _AnymeXSearchBarState extends State<AnymeXSearchBar> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final inheritedSolid =
+        InheritedGlassSurfaceStyle.maybeOf(context) == GlassSurfaceStyle.solid;
 
     return Padding(
       padding: widget.padding ?? EdgeInsets.zero,
@@ -99,12 +103,13 @@ class _AnymeXSearchBarState extends State<AnymeXSearchBar> {
                 icon: Icon(
                   Icons.cancel_rounded,
                   size: 18,
-                  color: colors.onSurface.withOpacity(0.5),
+                  color: colors.onSurface.withValues(alpha: 0.5),
                 ),
               );
             }
 
-            final hasTrailing = widget.trailing != null && widget.trailing!.isNotEmpty;
+            final hasTrailing =
+                widget.trailing != null && widget.trailing!.isNotEmpty;
 
             Widget? effectiveSuffix;
             if (hasTrailing) {
@@ -119,7 +124,7 @@ class _AnymeXSearchBarState extends State<AnymeXSearchBar> {
               effectiveSuffix = suffix;
             }
 
-            return TextField(
+            final field = TextField(
               controller: _effectiveController,
               focusNode: widget.focusNode,
               readOnly: widget.readOnly,
@@ -134,40 +139,61 @@ class _AnymeXSearchBarState extends State<AnymeXSearchBar> {
                 color: colors.onSurface,
               ),
               decoration: InputDecoration(
-                filled: true,
+                filled: inheritedSolid || widget.backgroundColor != null,
                 fillColor: widget.backgroundColor ??
-                    colors.surfaceContainerHighest.withOpacity(0.35),
+                    (inheritedSolid
+                        ? colors.surfaceContainerHighest.withValues(alpha: 0.45)
+                        : Colors.transparent),
                 hintText: widget.hintText ?? context.l10n.searchEllipsis,
                 hintStyle: TextStyle(
                   fontSize: 13,
                   fontFamily: 'Linotte',
-                  color: colors.onSurface.withOpacity(0.45),
+                  color: colors.onSurface.withValues(alpha: 0.50),
                 ),
                 prefixIcon: widget.prefixIcon ??
                     Icon(
                       IconlyLight.search,
                       size: 18,
-                      color: colors.onSurface.withOpacity(0.5),
+                      color: colors.onSurface.withValues(alpha: 0.58),
                     ),
                 suffixIcon: effectiveSuffix,
                 contentPadding: widget.contentPadding ??
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderSide: BorderSide.none,
+                ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(widget.borderRadius),
-                  borderSide: BorderSide(
-                    color: widget.borderColor ??
-                        colors.onSurface.withOpacity(0.08),
-                    width: 0.5,
-                  ),
+                  borderSide: inheritedSolid
+                      ? BorderSide(
+                          color: widget.borderColor ??
+                              colors.onSurface.withValues(alpha: 0.08),
+                          width: 0.5,
+                        )
+                      : BorderSide.none,
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(widget.borderRadius),
                   borderSide: BorderSide(
-                    color: colors.primary.withOpacity(0.4),
+                    color: colors.primary.withValues(alpha: 0.45),
                     width: 1.2,
                   ),
                 ),
               ),
+            );
+
+            if (inheritedSolid) {
+              return field;
+            }
+
+            return AnymeXGlass.surface(
+              context: context,
+              borderRadius: widget.borderRadius,
+              quality: GlassQuality.standard,
+              isInteractive: true,
+              tintColor: widget.backgroundColor,
+              child: field,
             );
           },
         ),

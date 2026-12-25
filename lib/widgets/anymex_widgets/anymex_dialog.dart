@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:anymex/controllers/settings/methods.dart';
 import 'package:anymex/database/data_keys/keys.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:anymex/widgets/helper/platform_builder.dart';
 import 'package:anymex/widgets/helper/tv_wrapper.dart';
@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:get/get.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class AnymeXDialog extends StatefulWidget {
   final String? title;
@@ -311,52 +312,43 @@ class _AnymeXDialogState extends State<AnymeXDialog> {
           child: Center(
             child: GestureDetector(
               onTap: () {},
-              child: Container(
-                width: widget.width ??
-                    getResponsiveValue(
-                      context,
-                      mobileValue: Get.width * 0.9,
-                      desktopValue: 440.0,
-                    ),
+              child: ConstrainedBox(
                 constraints: BoxConstraints(
+                  minWidth: widget.width ??
+                      getResponsiveValue(
+                        context,
+                        mobileValue: Get.width * 0.9,
+                        desktopValue: 440.0,
+                      ),
+                  maxWidth: widget.width ??
+                      getResponsiveValue(
+                        context,
+                        mobileValue: Get.width * 0.9,
+                        desktopValue: 440.0,
+                      ),
                   maxHeight: MediaQuery.sizeOf(context).height *
                       (isLandscape ? 0.95 : 0.85),
                 ),
-                decoration: BoxDecoration(
-                  color: widget.translucent
-                      ? context.colors.surfaceContainer
-                          .withOpacity(enableBlur ? 0.5 : 0.88)
-                      : context.colors.surfaceContainer,
-                  borderRadius: BorderRadius.circular(radius),
-                  border: Border.all(
-                    color: context.colors.onSurface.withOpacity(0.08),
-                    width: 1,
-                  ),
+                child: AnymeXGlass.surface(
+                  context: context,
+                  borderRadius: radius,
+                  quality: enableBlur
+                      ? GlassQuality.premium
+                      : GlassQuality.minimal,
+                  glassOpacity: widget.translucent ? null : 0.96,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 25,
-                      offset: const Offset(0, 8),
+                      color: Colors.black.withValues(alpha: 0.22),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
                     ),
                   ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(radius),
-                  child: Stack(
-                    fit: StackFit.passthrough,
-                    children: [
-                      if (enableBlur)
-                        Positioned.fill(
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(
-                              sigmaX: dialogBlurAmount,
-                              sigmaY: dialogBlurAmount,
-                            ),
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
-                      dialogBody,
-                    ],
+                  child: InheritedGlassSurfaceStyle(
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: dialogBody,
+                    ),
                   ),
                 ),
               ),

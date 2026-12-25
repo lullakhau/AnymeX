@@ -1,22 +1,20 @@
-/*
-import 'package:anymex/utils/theme_extensions.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
+import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
+import 'package:anymex/widgets/common/navbar/navbar_registry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
-import 'package:anymex/widgets/common/navbar.dart';
-import 'package:anymex/widgets/common/navbar/navbar_registry.dart';
 
 class LiquidGlassNavBarStyle extends NavBarStyleDef {
   @override
   String get id => 'liquidGlass';
 
   @override
-  String get displayName => 'Liquid Glass (Experimental)';
+  String get displayName => 'Liquid Glass (iOS 27)';
 
   @override
   String get description =>
-      'IOS 27 Knockoff. Looks downright dogshit on desktop so dont use it and complain.';
+      'Real shader-based iOS 27 Liquid Glass tab bar with optical refraction, jelly lens physics, and specular highlights.';
 
   @override
   Widget buildNavBar(BuildContext context, NavBarProps props) {
@@ -31,7 +29,7 @@ class LiquidGlassNavBarStyle extends NavBarStyleDef {
 }
 
 class _LiquidGlassNavBar extends StatefulWidget {
-  final List<dynamic> items;
+  final List<NavItem> items;
   final int currentIndex;
   final bool isDesktop;
   final EdgeInsets? margin;
@@ -52,7 +50,7 @@ class _LiquidGlassNavBar extends StatefulWidget {
 class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
   int _lastPillIndex = 0;
 
-  bool get _hasStandalone => widget.items.length >= 3;
+  bool get _hasStandalone => widget.items.length >= 4;
   int get _pillItemCount =>
       _hasStandalone ? widget.items.length - 1 : widget.items.length;
   int get _standaloneIndex => widget.items.length - 1;
@@ -60,7 +58,7 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
   @override
   void initState() {
     super.initState();
-    if (widget.currentIndex < _pillItemCount) {
+    if (widget.items.isNotEmpty && widget.currentIndex < _pillItemCount) {
       _lastPillIndex = widget.currentIndex.clamp(0, _pillItemCount - 1);
     }
   }
@@ -68,24 +66,27 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
   @override
   void didUpdateWidget(_LiquidGlassNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.currentIndex < _pillItemCount) {
+    if (widget.items.isNotEmpty && widget.currentIndex < _pillItemCount) {
       _lastPillIndex = widget.currentIndex.clamp(0, _pillItemCount - 1);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     final bottomPadding =
         widget.isDesktop ? 0.0 : MediaQuery.paddingOf(context).bottom;
-    final horizontalMargin = widget.isDesktop
-        ? (widget.margin?.left ?? 16.0)
-        : 16.0;
+    final horizontalMargin =
+        widget.isDesktop ? (widget.margin?.left ?? 16.0) : 16.0;
     final bottomMargin = widget.margin != null
         ? (widget.margin!.bottom + bottomPadding)
-        : (bottomPadding + 6.0);
+        : (bottomPadding + 8.0);
 
     final finalMargin = EdgeInsets.only(
       left: horizontalMargin,
@@ -93,6 +94,10 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
       bottom: bottomMargin,
       top: widget.isDesktop ? 0.0 : 6.0,
     );
+
+    if (widget.isDesktop) {
+      return _buildDesktopLayout(context, theme, isDark, finalMargin);
+    }
 
     final currentItem =
         (widget.currentIndex >= 0 && widget.currentIndex < widget.items.length)
@@ -102,12 +107,9 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
         (currentItem.subWidget != null ||
             (currentItem.subItems != null && currentItem.subItems!.isNotEmpty));
 
-    if (widget.isDesktop) {
-      return _buildDesktopLayout(theme, isDark, finalMargin);
-    }
-
     final activeColor = theme.colorScheme.primary;
-    final inactiveColor = theme.colorScheme.onSurface.withValues(alpha: 0.60);
+    final inactiveColor =
+        theme.colorScheme.onSurface.withValues(alpha: isDark ? 0.68 : 0.60);
 
     final isStandaloneActive =
         _hasStandalone && widget.currentIndex == _standaloneIndex;
@@ -122,25 +124,25 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
         icon: item.altIcon ??
             Icon(
               item.unselectedIcon,
-              size: item.iconSize ?? 24,
-              color: inactiveColor,
+              size: item.iconSize ?? 22,
             ),
         activeIcon: item.altIcon ??
             Icon(
               item.selectedIcon,
-              size: item.iconSize ?? 24,
-              color: activeColor,
+              size: item.iconSize ?? 22,
             ),
         label: item.label,
-        glowColor: null,
+        semanticsIdentifier: 'nav_${item.label.toLowerCase()}',
       );
     });
 
     final extraButton = _hasStandalone
         ? GlassTabBarExtraButton(
-            size: 64,
+            size: 62,
             placement: GlassExtraButtonPlacement.right,
             label: widget.items[_standaloneIndex].label,
+            selected: isStandaloneActive,
+            iconColor: isStandaloneActive ? activeColor : inactiveColor,
             onTap: () {
               if (!isStandaloneActive) {
                 HapticFeedback.lightImpact();
@@ -152,21 +154,19 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
                   isStandaloneActive
                       ? widget.items[_standaloneIndex].selectedIcon
                       : widget.items[_standaloneIndex].unselectedIcon,
-                  size: widget.items[_standaloneIndex].iconSize ?? 24,
-                  color: isStandaloneActive ? activeColor : inactiveColor,
+                  size: widget.items[_standaloneIndex].iconSize ?? 22,
                 ),
           )
         : null;
 
     final subWidgetSection = hasSubWidget
-        ? _buildSubWidgetSection(theme, isDark, currentItem)
+        ? _buildSubWidgetSection(context, theme, isDark, currentItem)
         : null;
 
-    final glassSettings =
-        isDark ? LiquidGlassSettings.ios27Dark : LiquidGlassSettings.ios27Light;
+    final glassSettings = AnymeXGlass.settings(context);
 
     final indicatorColor = theme.colorScheme.primary.withValues(
-      alpha: isDark ? 0.22 : 0.15,
+      alpha: isDark ? 0.22 : 0.14,
     );
 
     return Align(
@@ -183,35 +183,31 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
           widget.items[index].onTap(index);
         },
         extraButton: extraButton,
-        barHeight: 64,
+        barHeight: 62,
         spacing: 8,
         horizontalPadding: horizontalMargin,
         verticalPadding: bottomMargin,
-        settings: glassSettings.copyWith(
-          glassColor: theme.colorScheme.surface.opaque(0.1)
-        ),
-        indicatorSettings: AnimatedGlassIndicator.baseIndicatorSettings.copyWith(
-          thickness: 5,
-          refractiveIndex: 1.04,
-          chromaticAberration: 0.0,
-        ),
+        quality: GlassQuality.premium,
+        settings: glassSettings,
+        indicatorSettings: AnymeXGlass.indicatorSettings(context),
         indicatorColor: indicatorColor,
+        indicatorJelly: IndicatorJellyPhysics.native,
+        indicatorLens: IndicatorLensOptics.native,
         showIndicator: !isStandaloneActive,
-        indicatorPinchStrength: 0.0,
-        indicatorExpansion: EdgeInsets.zero,
-        pressScale: 1.0,
-        glowOpacity: 0.8,
+        glowOpacity: 0.65,
         selectedIconColor: activeColor,
         unselectedIconColor: inactiveColor,
         selectedLabelColor: activeColor,
         unselectedLabelColor: inactiveColor,
         selectedLabelStyle: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+          fontSize: 10.5,
+          fontFamily: 'Linotte',
+          fontWeight: FontWeight.w700,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w400,
+          fontSize: 10.5,
+          fontFamily: 'Linotte',
+          fontWeight: FontWeight.w500,
         ),
         bottomAccessory: subWidgetSection,
         bottomAccessoryEnabled: hasSubWidget,
@@ -221,58 +217,74 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
   }
 
   Widget _buildSubWidgetSection(
+    BuildContext context,
     ThemeData theme,
     bool isDark,
-    dynamic currentItem,
+    NavItem currentItem,
   ) {
+    if (currentItem.subWidget != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: currentItem.subWidget!,
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: currentItem.subWidget != null
-          ? currentItem.subWidget!
-          : SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final sub in currentItem.subItems!)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: _buildSubNavItem(theme, isDark, sub),
-                    ),
-                ],
-              ),
-            ),
+      child: AnymeXGlass.surface(
+        context: context,
+        borderRadius: 999,
+        quality: GlassQuality.premium,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (final sub in currentItem.subItems!)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _buildSubNavItem(theme, isDark, sub),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
   Widget _buildSubNavItem(ThemeData theme, bool isDark, NavItem sub) {
     final active = sub.isSelected;
     final activeColor = theme.colorScheme.primary;
-    final inactiveColor = theme.colorScheme.onSurface.withValues(alpha: 0.60);
+    final inactiveColor =
+        theme.colorScheme.onSurface.withValues(alpha: isDark ? 0.72 : 0.65);
     final color = active ? activeColor : inactiveColor;
 
     return Tooltip(
       message: sub.label,
       child: InkWell(
-        onTap: () => sub.onTap(0),
-        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          sub.onTap(0);
+        },
+        borderRadius: BorderRadius.circular(999),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             color: active
                 ? theme.colorScheme.primary.withValues(
-                    alpha: isDark ? 0.22 : 0.15,
+                    alpha: isDark ? 0.22 : 0.14,
                   )
-                : (isDark
-                    ? const Color(0xFF0C0C0E).withValues(alpha: 0.45)
-                    : const Color(0xFFF7F7F8).withValues(alpha: 0.45)),
-            borderRadius: BorderRadius.circular(16),
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color: active
-                  ? theme.colorScheme.primary.withValues(alpha: 0.40)
-                  : Colors.white.withValues(alpha: isDark ? 0.12 : 0.18),
-              width: 0.65,
+                  ? theme.colorScheme.primary.withValues(alpha: 0.35)
+                  : Colors.transparent,
+              width: 0.75,
             ),
           ),
           child: Row(
@@ -299,27 +311,27 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
   }
 
   Widget _buildDesktopLayout(
+    BuildContext context,
     ThemeData theme,
     bool isDark,
     EdgeInsets finalMargin,
   ) {
     final itemCount = widget.items.length;
-    final borderRadius = widget.borderRadius ?? BorderRadius.circular(28);
-    final glassSettings =
-        isDark ? LiquidGlassSettings.ios27Dark : LiquidGlassSettings.ios27Light;
+    final radiusValue = widget.borderRadius?.topLeft.x ?? 28.0;
+    final glassSettings = AnymeXGlass.settings(context);
     final activeColor = theme.colorScheme.primary;
-    final inactiveColor = theme.colorScheme.onSurface.withValues(alpha: 0.60);
+    final inactiveColor =
+        theme.colorScheme.onSurface.withValues(alpha: isDark ? 0.68 : 0.60);
 
     return Align(
       alignment: Alignment.centerLeft,
-      child: Container(
-        margin: finalMargin,
-        decoration: BoxDecoration(
-          borderRadius: borderRadius,
-        ),
+      child: Padding(
+        padding: finalMargin,
         child: GlassContainer(
+          useOwnLayer: true,
+          quality: GlassQuality.premium,
           settings: glassSettings,
-          shape: const LiquidRoundedSuperellipse(borderRadius: 28),
+          shape: LiquidRoundedSuperellipse(borderRadius: radiusValue),
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -330,7 +342,7 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
 
               return Padding(
                 padding: EdgeInsets.only(
-                  bottom: index < itemCount - 1 ? 8.0 : 0.0,
+                  bottom: index < itemCount - 1 ? 6.0 : 0.0,
                 ),
                 child: InkWell(
                   onTap: () {
@@ -344,21 +356,21 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
+                      horizontal: 12,
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? theme.colorScheme.primary.withValues(
-                              alpha: isDark ? 0.22 : 0.15,
+                              alpha: isDark ? 0.22 : 0.14,
                             )
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected
-                            ? theme.colorScheme.primary.withValues(alpha: 0.40)
+                            ? theme.colorScheme.primary.withValues(alpha: 0.35)
                             : Colors.transparent,
-                        width: 0.65,
+                        width: 0.75,
                       ),
                     ),
                     child: Column(
@@ -370,12 +382,12 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
                                   ? item.selectedIcon
                                   : item.unselectedIcon,
                               color: color,
-                              size: item.iconSize ?? 24,
+                              size: item.iconSize ?? 22,
                             ),
                         const SizedBox(height: 3),
                         AnymeXText(
                           item.label,
-                          size: 11,
+                          size: 10.5,
                           variant: isSelected
                               ? TextVariant.semiBold
                               : TextVariant.regular,
@@ -394,4 +406,3 @@ class _LiquidGlassNavBarState extends State<_LiquidGlassNavBar> {
     );
   }
 }
-*/

@@ -1,9 +1,9 @@
 import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/screens/search/search_view.dart';
 import 'package:anymex/utils/function.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/common/cards/card_components.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_border.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_image.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_popup_menu.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tabbar.dart';
@@ -12,6 +12,7 @@ import 'package:anymex/widgets/common/reusable_carousel.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class SearchFloatingBar extends StatelessWidget {
   final ItemType itemType;
@@ -200,17 +201,14 @@ class SearchFloatingBar extends StatelessWidget {
                     : null,
               ),
             ],
-            child: AnymeXBorder(
-              radius: 50,
-              child: Material(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(50),
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: _buildServiceIcon(serviceType, colors.onPrimary),
-                  ),
+            child: AnymeXGlass.pill(
+              context: context,
+              quality: GlassQuality.premium,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: _buildServiceIcon(serviceType, colors.primary),
                 ),
               ),
             ),
@@ -218,6 +216,7 @@ class SearchFloatingBar extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: AnymeXTabBar(
+              theme: AnymeXTabBarTheme.shapeMorph,
               selectTabs: const ['Grid', 'List'],
               icons: const [Iconsax.grid_1, Iconsax.menu_1],
               selectedIndex: viewMode == ViewMode.grid ? 0 : 1,
@@ -237,23 +236,17 @@ class SearchFloatingBar extends StatelessWidget {
                       const SizedBox(width: 10),
                       Tooltip(
                         message: 'Scroll to top',
-                        child: AnymeXBorder(
-                          radius: 50,
-                          child: Material(
-                            color: colors.primary,
-                            borderRadius: BorderRadius.circular(50),
-                            child: InkWell(
-                              onTap: onScrollToTop,
-                              borderRadius: BorderRadius.circular(50),
-                              child: SizedBox(
-                                width: 48,
-                                height: 48,
-                                child: Icon(
-                                  Icons.arrow_upward_rounded,
-                                  size: 20,
-                                  color: colors.onPrimary,
-                                ),
-                              ),
+                        child: AnymeXGlass.pill(
+                          context: context,
+                          quality: GlassQuality.premium,
+                          onTap: onScrollToTop,
+                          child: SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 20,
+                              color: colors.primary,
                             ),
                           ),
                         ),

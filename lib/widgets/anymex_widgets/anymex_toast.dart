@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:anymex/utils/function.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_animated_logo.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:flutter/material.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:get/get.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class AnymeXToast {
   static SnackbarController? _activeSnackbar;
@@ -35,34 +37,33 @@ class AnymeXToast {
         duration: duration,
         messageText: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.opaque(0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
+            AnymeXGlass.surface(
+              context: context,
+              borderRadius: 999,
+              quality: GlassQuality.premium,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.16),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 32,
-                    height: 32,
+                    width: 30,
+                    height: 30,
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      color: colorScheme.primary.opaque(0.12),
+                      color: colorScheme.primary.opaque(0.14),
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(30),
                       child: AnymeXAnimatedLogo(
-                        size: 28,
+                        size: 26,
                         autoPlay: true,
                         color: colorScheme.primary,
                       ),
@@ -70,7 +71,8 @@ class AnymeXToast {
                   ),
                   12.width(),
                   Flexible(
-                    child: AnymeXText(message,
+                    child: AnymeXText(
+                      message,
                       size: 13,
                       color: colorScheme.onSurface,
                       maxLines: 2,

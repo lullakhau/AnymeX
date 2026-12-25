@@ -9,9 +9,9 @@ import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/screens/anime/studio_details_page.dart';
 import 'package:anymex/screens/settings/sub_settings/settings_ui_details.dart';
 import 'package:anymex/utils/function.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anime/visuals/visuals_popup.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_border.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_image.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_titlebar.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
@@ -24,6 +24,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class MediaHeader extends StatelessWidget {
   const MediaHeader({
@@ -619,25 +620,20 @@ class MediaHeaderTopBar extends StatelessWidget {
     double? width,
     double? height,
   }) {
-    final colors = context.colors;
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          width: width,
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest
-                .opaque(0.45, iReallyMeanIt: true),
-            borderRadius: borderRadius,
-            border: AnymeXBorder.boxBorder(context),
-          ),
-          child: child,
-        ),
-      ),
+    final radiusValue = borderRadius.topLeft.x;
+    final glass = AnymeXGlass.surface(
+      context: context,
+      borderRadius: radiusValue,
+      quality: GlassQuality.premium,
+      isInteractive: true,
+      padding: padding,
+      child: child,
     );
+
+    if (width != null || height != null) {
+      return SizedBox(width: width, height: height, child: glass);
+    }
+    return glass;
   }
 
   @override

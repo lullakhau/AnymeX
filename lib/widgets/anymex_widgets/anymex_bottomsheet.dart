@@ -1,13 +1,14 @@
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:anymex/database/data_keys/keys.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tile.dart';
 import 'package:anymex/widgets/helper/tv_wrapper.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class AnymeXSheetRow {
   final String label;
@@ -501,54 +502,47 @@ class _AnymeXSheetState extends State<AnymeXSheet> {
         curve: Curves.easeOut,
         child: Transform.translate(
           offset: Offset(0, _dragDismissOffset),
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height *
-                  (Theme.of(context).platform == TargetPlatform.iOS
-                      ? 0.90
-                      : 0.88),
-            ),
-          decoration: BoxDecoration(
-            color: sheetBg,
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            border: Border.all(
-              color: colors.outline.opaque(0.1, iReallyMeanIt: true),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-                spreadRadius: -2,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height *
+                    (Theme.of(context).platform == TargetPlatform.iOS
+                        ? 0.90
+                        : 0.88),
               ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              if (enableBlur)
-                Positioned.fill(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(
-                      sigmaX: sheetBlurAmount,
-                      sigmaY: sheetBlurAmount,
-                    ),
-                    child: const SizedBox.expand(),
+              child: AnymeXGlass.surface(
+                context: context,
+                borderRadius: widget.borderRadius,
+                quality: enableBlur
+                    ? GlassQuality.premium
+                    : GlassQuality.minimal,
+                tintColor: widget.backgroundColor != null
+                    ? sheetBg
+                    : null,
+                glassOpacity: widget.backgroundColor == null
+                    ? (enableBlur ? 0.56 : 0.92)
+                    : null,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.14),
+                    blurRadius: 30,
+                    offset: const Offset(0, 10),
+                    spreadRadius: -2,
+                  ),
+                ],
+                child: InheritedGlassSurfaceStyle(
+                  surfaceStyle: GlassSurfaceStyle.solid,
+                  // Material between the glass sheet surface and its content
+                  // so ListTiles inside sheets paint ink splashes cleanly.
+                  child: Material(
+                    color: Colors.transparent,
+                    child: sheetContent,
                   ),
                 ),
-              // Material between the decorated sheet container and its content
-              // so ListTiles inside sheets paint ink splashes on this (nearest)
-              // Material instead of being hidden behind the sheet background.
-              Material(
-                color: Colors.transparent,
-                child: sheetContent,
               ),
-            ],
+            ),
           ),
-        ),
         ),
       ),
     );

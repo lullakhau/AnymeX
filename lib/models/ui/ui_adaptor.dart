@@ -79,7 +79,7 @@ class UISettings {
     this.useGrainTexture = false,
     this.grainIntensity = 0.05,
     this.enableImmersiveMode = false,
-    this.navBarStyle = 1,
+    this.navBarStyle = 4,
     this.navBarCollapseAnimation = true,
     this.tileStyle = 1,
     this.tileIconShape = 23,

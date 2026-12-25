@@ -1,9 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anymex/controllers/settings/methods.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 abstract class AnymeXMenuEntry<T> {
   const AnymeXMenuEntry();
@@ -353,43 +354,36 @@ class _AnymeXPopupMenuOverlay<T> extends StatelessWidget {
 
   Widget _buildMenuCard(BuildContext context, double menuWidth, double maxHeight) {
     final theme = Theme.of(context);
-    final radius = BorderRadius.circular(16.multiplyRadius());
+    final radiusValue = 20.0.multiplyRadius();
 
     return Material(
       color: Colors.transparent,
       elevation: 0,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: menuWidth,
-            constraints: BoxConstraints(maxHeight: maxHeight),
-            decoration: BoxDecoration(
-              color: Color.lerp(
-                theme.colorScheme.surfaceContainer,
-                theme.colorScheme.primaryContainer,
-                0.08,
-              )!.opaque(0.92, iReallyMeanIt: true),
-              borderRadius: radius,
-              border: Border.all(
-                color: theme.colorScheme.outlineVariant.opaque(0.25, iReallyMeanIt: true),
-                width: 0.8,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.shadow.opaque(0.18, iReallyMeanIt: true),
-                  blurRadius: 28,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 10),
-                ),
-                BoxShadow(
-                  color: theme.colorScheme.shadow.opaque(0.06, iReallyMeanIt: true),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: menuWidth,
+          maxWidth: menuWidth,
+          maxHeight: maxHeight,
+        ),
+        child: AnymeXGlass.surface(
+          context: context,
+          borderRadius: radiusValue,
+          quality: GlassQuality.premium,
+          boxShadow: [
+            BoxShadow(
+              color: theme.colorScheme.shadow.opaque(0.20, iReallyMeanIt: true),
+              blurRadius: 28,
+              spreadRadius: -2,
+              offset: const Offset(0, 10),
             ),
+            BoxShadow(
+              color: theme.colorScheme.shadow.opaque(0.08, iReallyMeanIt: true),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+          child: InheritedGlassSurfaceStyle(
+            surfaceStyle: GlassSurfaceStyle.solid,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

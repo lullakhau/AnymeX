@@ -5,6 +5,7 @@ import 'package:anymex/screens/anime/widgets/custom_list_dialog.dart';
 import 'package:anymex/screens/anime/widgets/list_editor.dart';
 import 'package:anymex/screens/downloads/widgets/track_sheet.dart';
 import 'package:anymex/services/local_library/local_library_paths.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_bottomsheet.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:get/get.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:anymex/l10n/ui_labels.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 Widget buildMediaQuickActions(
   BuildContext context,
@@ -162,50 +164,54 @@ Widget _buildQuickActionButton({
   double height = 42,
 }) {
   final colors = context.colors;
-  final borderClr = isPrimary
-      ? colors.primary.opaque(0.25, iReallyMeanIt: true)
-      : colors.onSurface.opaque(0.08, iReallyMeanIt: true);
-  final bgClr = isPrimary
-      ? colors.primary.opaque(0.12, iReallyMeanIt: true)
-      : colors.surfaceContainerHighest.opaque(0.35, iReallyMeanIt: true);
+  final isDark = Theme.of(context).brightness == Brightness.dark;
   final textClr = isPrimary ? colors.primary : colors.onSurface;
+  final tint = isPrimary
+      ? colors.primary.withValues(alpha: isDark ? 0.22 : 0.14)
+      : null;
 
-  return Material(
-    color: bgClr,
-    borderRadius: radius,
-    child: InkWell(
-      borderRadius: radius,
-      onTap: onTap,
-      child: Container(
-        height: height,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
+  return SizedBox(
+    height: height,
+    child: AnymeXGlass.surface(
+      context: context,
+      borderRadius: radius.topLeft.x,
+      quality: GlassQuality.standard,
+      isInteractive: true,
+      tintColor: tint,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
           borderRadius: radius,
-          border: Border.all(color: borderClr, width: 1.0),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: textClr,
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: AnymeXText(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: textClr,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  letterSpacing: 0.3,
-                ),
+          onTap: onTap,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: textClr,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AnymeXText(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: textClr,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     ),

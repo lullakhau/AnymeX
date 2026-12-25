@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 enum AnymeXTabBarTheme { shapeMorph, expandingCapsule }
 
@@ -70,11 +72,15 @@ class AnymeXTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final total = selectTabs.length;
+    final isSolid =
+        InheritedGlassSurfaceStyle.maybeOf(context) == GlassSurfaceStyle.solid;
     final palette = (
       active: activeColor ?? colors.secondary,
       onActive: activeTextColor ?? colors.onSecondary,
-      inactive:
-          inactiveColor ?? colors.surfaceContainerHighest.withOpacity(0.4),
+      inactive: inactiveColor ??
+          (isSolid
+              ? colors.surfaceContainerHighest.withValues(alpha: 0.45)
+              : colors.surfaceContainerHighest.withValues(alpha: 0.25)),
       onInactive: inactiveTextColor ?? colors.onSurfaceVariant,
     );
 
@@ -84,25 +90,44 @@ class AnymeXTabBar extends StatelessWidget {
 
     Widget buildBar(double width) {
       final gap = (_isMorph ? 5.0 : 6.0) * _scale;
+      final row = Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < total; i++) ...[
+            if (i > 0) SizedBox(width: gap),
+            _buildTab(context, i, palette),
+          ],
+        ],
+      );
+
+      final barHeight = height ?? (_isMorph ? 52 : 46) * _scale;
+      final barRadius = 32.0 * _scale;
+
+      if (_isMorph && !isSolid && inactiveColor == null) {
+        return SizedBox(
+          height: barHeight,
+          width: width,
+          child: AnymeXGlass.surface(
+            context: context,
+            borderRadius: barRadius,
+            quality: GlassQuality.standard,
+            padding: EdgeInsets.all(5 * _scale),
+            child: row,
+          ),
+        );
+      }
+
       return Container(
-        height: height ?? (_isMorph ? 52 : 46) * _scale,
+        height: barHeight,
         width: width,
         padding: _isMorph ? EdgeInsets.all(5 * _scale) : EdgeInsets.zero,
         decoration: _isMorph
             ? BoxDecoration(
                 color: palette.inactive,
-                borderRadius: BorderRadius.circular(32 * _scale),
+                borderRadius: BorderRadius.circular(barRadius),
               )
             : null,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < total; i++) ...[
-              if (i > 0) SizedBox(width: gap),
-              _buildTab(context, i, palette),
-            ],
-          ],
-        ),
+        child: row,
       );
     }
 

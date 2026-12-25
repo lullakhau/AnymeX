@@ -7,6 +7,7 @@ import 'package:anymex/database/isar_models/offline_media.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/screens/library/widgets/history_model.dart';
 import 'package:anymex/services/local_library/local_library_paths.dart';
+import 'package:anymex/utils/liquid_glass_config.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_image.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
@@ -16,6 +17,7 @@ import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class ContinueMediaPillCard extends StatelessWidget {
@@ -56,26 +58,12 @@ class ContinueMediaPillCard extends StatelessWidget {
     final shouldBlur = t > 0.01 || isTranslucent;
     final showLocalLogo = isLocal || imageUrl.trim().isEmpty;
 
-    final pillBgColor = Color.lerp(
-      theme.colorScheme.surfaceContainer,
-      theme.colorScheme.secondaryContainer,
-      0.28,
-    )!
-        .withValues(alpha: isTranslucent ? 0.42 : 0.88);
-
-    final innerContent = Container(
+    final innerContent = SizedBox(
       height: 54,
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: horizontalPad, vertical: 6),
-      decoration: BoxDecoration(
-        color: pillBgColor,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: theme.colorScheme.onSurface.opaque(0.12, iReallyMeanIt: true),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPad, vertical: 6),
+        child: Row(
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
@@ -144,31 +132,26 @@ class ContinueMediaPillCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.opaque(0.12, iReallyMeanIt: true),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: shouldBlur
-              ? BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: innerContent,
-                )
-              : innerContent,
-        ),
+      child: AnymeXGlass.surface(
+        context: context,
+        borderRadius: radius,
+        quality: shouldBlur ? GlassQuality.premium : GlassQuality.minimal,
+        glassOpacity: shouldBlur ? null : 0.90,
+        isInteractive: onTap != null,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.opaque(0.16, iReallyMeanIt: true),
+            blurRadius: 18,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        child: innerContent,
       ),
     );
   }

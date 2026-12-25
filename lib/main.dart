@@ -101,6 +101,7 @@ import 'package:anymex/l10n/app_localizations.dart';
 import 'package:anymex/l10n/english_framework_delegates.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/l10n/locale_controller.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 late Isar isar;
 final appLinks = AppLinks();
@@ -199,6 +200,9 @@ void main(List<String> args) async {
 
     await safeCall(() => ShaderRegistry.load(),
         errorMessage: 'Failed to load upscale shaders');
+
+    await safeCall(() => LiquidGlassWidgets.initialize(),
+        errorMessage: 'Failed to initialize Liquid Glass shaders');
 
     await safeCall(() => dotenv.load(fileName: '.env'),
         errorMessage: 'Failed to load .env file');
@@ -513,8 +517,16 @@ class _MainAppState extends State<MainApp> {
             final userScale = themeCtrl.fontScale;
             final isDefaultScale = (userScale - 1.0).abs() < 0.001;
 
+            Widget wrapGlass(Widget target) => LiquidGlassWidgets.wrap(
+                  adaptiveQuality: true,
+                  respectSystemAccessibility: true,
+                  brightnessResolver: Theme.maybeBrightnessOf,
+                  theme: const GlassThemeData.ios27(),
+                  child: target,
+                );
+
             if (PlatformDispatcher.instance.views.length > 1) {
-              if (isDefaultScale) return child;
+              if (isDefaultScale) return wrapGlass(child);
               final mediaQuery = MediaQuery.of(context);
               final clampedMediaQuery = mediaQuery.copyWith(
                 textScaler: TextScaler.linear(
@@ -524,7 +536,7 @@ class _MainAppState extends State<MainApp> {
               );
               return MediaQuery(
                 data: clampedMediaQuery,
-                child: child,
+                child: wrapGlass(child),
               );
             }
 
@@ -562,8 +574,9 @@ class _MainAppState extends State<MainApp> {
                     ],
                   );
 
+            final glassContent = wrapGlass(content);
             if (isDefaultScale) {
-              return content;
+              return glassContent;
             }
 
             final mediaQuery = MediaQuery.of(context);
@@ -575,7 +588,7 @@ class _MainAppState extends State<MainApp> {
             );
             return MediaQuery(
               data: clampedMediaQuery,
-              child: content,
+              child: glassContent,
             );
           },
           enableLog: true,

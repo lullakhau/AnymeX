@@ -9,6 +9,7 @@ import 'package:anymex/widgets/common/custom_tiles.dart';
 import 'package:anymex/widgets/common/tile_icon_shapes.dart';
 import 'package:anymex/widgets/helper/tv_wrapper.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 enum TileStyle { classic, modern }
@@ -161,36 +162,19 @@ class AnymeXTile extends StatelessWidget {
     ValueChanged<bool>? onChanged,
   ) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final primary = theme.colorScheme.primary;
 
-    return Switch(
+    return GlassSwitch(
       value: value,
       onChanged: enabled ? onChanged : null,
-      thumbColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) {
-          if (value) {
-            return primary.opaque(0.75, iReallyMeanIt: true);
-          }
-          return theme.colorScheme.onSurface.opaque(0.2, iReallyMeanIt: true);
-        }
-        if (states.contains(WidgetState.selected)) {
-          return theme.colorScheme.onPrimary;
-        }
-        return theme.colorScheme.onSurface.opaque(0.35, iReallyMeanIt: true);
-      }),
-      trackColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) {
-          if (value) {
-            return primary.opaque(0.35, iReallyMeanIt: true);
-          }
-          return theme.colorScheme.surfaceContainerHighest
-              .opaque(0.5, iReallyMeanIt: true);
-        }
-        if (states.contains(WidgetState.selected)) {
-          return primary;
-        }
-        return theme.colorScheme.surfaceContainerHighest;
-      }),
+      activeColor: primary,
+      inactiveColor: isDark
+          ? Colors.white.withValues(alpha: 0.16)
+          : Colors.black.withValues(alpha: 0.12),
+      width: 56,
+      height: 28,
+      useOwnLayer: true,
     );
   }
 
