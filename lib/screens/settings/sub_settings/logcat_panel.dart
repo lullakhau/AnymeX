@@ -38,7 +38,7 @@ class LogcatPanel extends StatefulWidget {
 
 class LogcatPanelState extends State<LogcatPanel> {
   static const _grantCommand =
-      'adb root && adb shell pm grant com.ryan.anymex android.permission.READ_LOGS';
+      'adb root && adb shell pm grant dev.lullakhau.anymex android.permission.READ_LOGS';
 
   LogcatStatus _status = const LogcatStatus(
     hasReadLogs: false,

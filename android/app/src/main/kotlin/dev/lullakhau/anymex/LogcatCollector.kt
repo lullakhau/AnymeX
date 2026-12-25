@@ -1,4 +1,4 @@
-package com.ryan.anymex
+package dev.lullakhau.anymex
 
 import android.Manifest
 import android.app.ActivityManager

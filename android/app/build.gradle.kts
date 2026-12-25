@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ryan.anymex"
+    namespace = "dev.lullakhau.anymex"
     compileSdk = 37
     ndkVersion = "28.2.13676358"
 
@@ -45,7 +45,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ryan.anymex"
+        applicationId = "dev.lullakhau.anymex"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -91,8 +91,10 @@ android {
 
     buildTypes {
         getByName("release") {
-            if (hasKeystore) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
