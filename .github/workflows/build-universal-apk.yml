@@ -116,6 +116,11 @@ jobs:
 
       - name: Build Universal APK
         run: |
+          mkdir -p build/rhttp
+          curl -fSL --retry 6 --retry-all-errors --retry-delay 5 \
+            -A "curl/8.0" \
+            -o build/rhttp/rustls-platform-verifier-0.2.0.aar \
+            "https://raw.githubusercontent.com/rustls/rustls-platform-verifier/maven-archive/android-release-support/maven/org/rustls/rustls-platform-verifier/0.2.0/rustls-platform-verifier-0.2.0.aar" || true
           flutter pub get
           flutter build apk --release
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/AnymeX-LiquidGlass-universal.apk

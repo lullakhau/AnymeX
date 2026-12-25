@@ -142,10 +142,33 @@ fun findRustlsPlatformVerifierAar(): File {
     if (!downloadedAar.exists() || downloadedAar.length() == 0L) {
         downloadedAar.parentFile.mkdirs()
         val url = URI.create("https://raw.githubusercontent.com/rustls/rustls-platform-verifier/maven-archive/android-release-support/maven/org/rustls/rustls-platform-verifier/$version/rustls-platform-verifier-$version.aar").toURL()
-        url.openStream().use { input: InputStream ->
-            downloadedAar.outputStream().use { output: OutputStream ->
-                input.copyTo(output)
+        var lastError: Exception? = null
+        for (attempt in 1..6) {
+            try {
+                val conn = url.openConnection() as java.net.HttpURLConnection
+                conn.connectTimeout = 30_000
+                conn.readTimeout = 30_000
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (AnymeX-Gradle)")
+                conn.inputStream.use { input: InputStream ->
+                    downloadedAar.outputStream().use { output: OutputStream ->
+                        input.copyTo(output)
+                    }
+                }
+                if (downloadedAar.length() > 0L) {
+                    lastError = null
+                    break
+                }
+            } catch (e: Exception) {
+                lastError = e
+                downloadedAar.delete()
+                if (attempt < 6) {
+                    println("Retrying rustls-platform-verifier download (attempt $attempt/6): ${e.message}")
+                    Thread.sleep(attempt * 3_000L)
+                }
             }
+        }
+        if (lastError != null) {
+            throw lastError
         }
     }
     return downloadedAar
