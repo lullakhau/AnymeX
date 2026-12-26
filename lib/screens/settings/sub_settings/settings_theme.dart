@@ -5,6 +5,8 @@ import 'package:anymex/controllers/theme.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/models/logo_animation_type.dart';
 import 'package:anymex/screens/settings/sub_settings/settings_fonts.dart';
+import 'package:anymex/screens/settings/sub_settings/settings_liquid_glass.dart';
+import 'package:anymex/utils/function.dart';
 import 'package:anymex/utils/liquid.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tabbar.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tile.dart';
@@ -369,6 +371,15 @@ class _SettingsThemeState extends State<SettingsTheme> {
               onTap: () => Liquid.clearLiquidBackground(),
             ),
           ],
+          AnymeXTile(
+            icon: Icons.auto_awesome_rounded,
+            title: 'Liquid Glass UI Settings',
+            subtitle:
+                'Customize blur, frost, refraction, rim glow, quality & nav bar lens',
+            onTap: () => navigate(
+              () => const SettingsLiquidGlass(initialTab: 0),
+            ),
+          ),
         ],
       );
     });

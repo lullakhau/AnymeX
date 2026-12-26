@@ -33,6 +33,7 @@ import 'package:anymex/controllers/source/source_controller.dart';
 import 'package:anymex/controllers/sync/gist_sync_controller.dart';
 import 'package:anymex/controllers/sync/cloud/cloud_sync_controller.dart';
 import 'package:anymex/controllers/theme.dart';
+import 'package:anymex/controllers/liquid_glass_controller.dart';
 import 'package:anymex/controllers/ui/greeting.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/database/database.dart';
@@ -331,6 +332,8 @@ void _initializeGetxController() {
   }
 
   register('ThemeController', () => Get.put(ThemeController(), permanent: true));
+  register('LiquidGlassController',
+      () => Get.put(LiquidGlassController(), permanent: true));
   register('Settings', () => Get.put(Settings()));
   register('LocaleController', () => Get.put(LocaleController()));
   register('OfflineStorageController', () => Get.put(OfflineStorageController()));
@@ -518,7 +521,7 @@ class _MainAppState extends State<MainApp> {
             final isDefaultScale = (userScale - 1.0).abs() < 0.001;
 
             Widget wrapGlass(Widget target) => LiquidGlassWidgets.wrap(
-                  adaptiveQuality: true,
+                  adaptiveQuality: false,
                   respectSystemAccessibility: true,
                   brightnessResolver: Theme.maybeBrightnessOf,
                   theme: const GlassThemeData.ios27(),

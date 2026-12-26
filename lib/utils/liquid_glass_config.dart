@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:anymex/controllers/liquid_glass_controller.dart';
 import 'package:anymex/controllers/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -5,12 +8,8 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// Centralized iOS 27 Liquid Glass helpers calibrated for AnymeX.
 ///
-/// Honors OLED mode, light/dark brightness, and `liquid_glass_widgets`
-/// quality tiers:
-/// - [GlassQuality.premium] for persistent navigation chrome, overlays, and
-///   hero interactive lenses.
-/// - [GlassQuality.standard] for standalone body surfaces and pills.
-/// - [GlassQuality.minimal] for shader-free fallback in dense or low-power UI.
+/// Reads live customisation values from [LiquidGlassController] when registered
+/// and falls back cleanly to the Morphe Crystal defaults otherwise.
 class AnymeXGlass {
   AnymeXGlass._();
 
@@ -20,7 +19,14 @@ class AnymeXGlass {
   static bool get isOled =>
       Get.isRegistered<ThemeController>() && Get.find<ThemeController>().isOled;
 
-  /// Returns calibrated iOS 27 [LiquidGlassSettings] matching AnymeX's theme.
+  static GlassQuality resolveQuality(GlassQuality requested) {
+    final ctrl = LiquidGlassController.maybe;
+    if (ctrl == null) return requested;
+    return ctrl.resolveChromeQuality(requested);
+  }
+
+  /// Returns calibrated iOS 27 [LiquidGlassSettings] matching AnymeX's theme
+  /// and live UI customisation settings.
   static LiquidGlassSettings settings(
     BuildContext context, {
     bool clear = false,
@@ -29,45 +35,174 @@ class AnymeXGlass {
   }) {
     final dark = isDark(context);
     final colors = Theme.of(context).colorScheme;
-    final base = clear
-        ? LiquidGlassSettings.ios27Clear
-        : (dark
-            ? LiquidGlassSettings.ios27Dark
-            : LiquidGlassSettings.ios27Light);
+    final ctrl = LiquidGlassController.maybe;
 
-    if (tintColor != null) {
-      return base.copyWith(glassColor: tintColor);
+    if (clear) {
+      return tintColor != null
+          ? LiquidGlassSettings.ios27Clear.copyWith(glassColor: tintColor)
+          : LiquidGlassSettings.ios27Clear;
     }
 
-    if (glassOpacity != null) {
-      final surfaceTint = isOled && dark
-          ? Colors.black.withValues(alpha: glassOpacity)
-          : colors.surfaceContainer.withValues(alpha: glassOpacity);
-      return base.copyWith(glassColor: surfaceTint);
+    final base = dark
+        ? LiquidGlassSettings.ios27Dark
+        : LiquidGlassSettings.ios27Light;
+
+    final resolvedTint = tintColor ??
+        (glassOpacity != null
+            ? (isOled && dark
+                ? Colors.black.withValues(alpha: glassOpacity)
+                : colors.surfaceContainer.withValues(alpha: glassOpacity))
+            : (ctrl != null
+                ? (dark
+                    ? Color.fromRGBO(255, 255, 255, ctrl.uiTintOpacity.value)
+                    : Color.fromRGBO(248, 248, 248,
+                        (ctrl.uiTintOpacity.value * 2.2).clamp(0.0, 0.9)))
+                : base.glassColor));
+
+    if (ctrl == null) {
+      return base.copyWith(glassColor: resolvedTint);
     }
 
-    return base;
+    return base.copyWith(
+      glassColor: resolvedTint,
+      blur: ctrl.uiBlur.value,
+      frost: ctrl.uiFrost.value,
+      thickness: ctrl.uiThickness.value,
+      refractiveIndex: ctrl.uiRefractiveIndex.value,
+      chromaticAberration: ctrl.uiChromaticAberration.value,
+      rimLight: ctrl.uiRimLight.value,
+      saturation: ctrl.uiSaturation.value,
+    );
   }
 
-  /// Returns calibrated indicator settings for tab bars and segmented pills.
-  static LiquidGlassSettings indicatorSettings(
-    BuildContext context, {
-    double thickness = 5,
-    double refractiveIndex = 1.04,
-    double chromaticAberration = 0.0,
-  }) {
-    return AnimatedGlassIndicator.baseIndicatorSettings.copyWith(
+  /// Smoked-crystal translucent settings for the floating bottom navigation
+  /// bar and sub-pills, driven live by [LiquidGlassController].
+  static LiquidGlassSettings navBarSettings(BuildContext context) {
+    final dark = isDark(context);
+    final ctrl = LiquidGlassController.maybe;
+
+    final frost = ctrl?.navFrost.value ?? (dark ? 2.2 : 2.5);
+    final frostOpacity = ctrl?.navFrostOpacity.value ?? (dark ? 0.22 : 0.25);
+    final blur = ctrl?.navBlur.value ?? 1.6;
+    final tintOpacity = ctrl?.navTintOpacity.value ?? (dark ? 0.16 : 0.22);
+    final thickness = ctrl?.navThickness.value ?? 36.0;
+    final refractiveIndex = ctrl?.navRefractiveIndex.value ?? 1.28;
+    final rimLight = ctrl?.navRimLight.value ?? (dark ? 1.35 : 1.25);
+    final chromaticAberration = ctrl?.navChromaticAberration.value ?? 0.06;
+
+    if (dark) {
+      return LiquidGlassSettings(
+        glassColor: const Color(0xFF0E1014).withValues(alpha: tintOpacity),
+        saturation: 1.35,
+        blur: blur,
+        blurWeight: 1.2,
+        frost: frost,
+        frostOpacity: frostOpacity,
+        frostClamp: -0.25,
+        frostWeight: 1.0,
+        thickness: thickness,
+        refractiveIndex: refractiveIndex,
+        lensModel: GlassLensModel.paraxial,
+        lightAngle: math.pi / 2,
+        lightIntensity: 0.14,
+        ambientStrength: 0.04,
+        fresnelStrength: 0.35,
+        chromaticAberration: chromaticAberration,
+        edgeAbsorption: 0.04,
+        rimShade: 1.0,
+        rimShadeEnds: 0.2,
+        rimLight: rimLight,
+        bodyShade: 0.12,
+        shadowElevation: 0,
+        sizeAdaptive: true,
+      );
+    }
+
+    return LiquidGlassSettings(
+      glassColor: Colors.white
+          .withValues(alpha: (tintOpacity * 1.4).clamp(0.0, 0.85)),
+      saturation: 1.5,
+      blur: blur,
+      blurWeight: 1.0,
+      frost: frost,
+      frostOpacity: frostOpacity,
+      frostClamp: 0.35,
+      frostWeight: 1.5,
       thickness: thickness,
       refractiveIndex: refractiveIndex,
+      lensModel: GlassLensModel.paraxial,
+      lightAngle: math.pi / 2,
+      lightIntensity: 0.16,
+      ambientStrength: 0.04,
+      fresnelStrength: 0.35,
       chromaticAberration: chromaticAberration,
+      edgeAbsorption: 0.035,
+      rimShade: 1.0,
+      rimShadeEnds: 0.25,
+      rimLight: rimLight,
+      shadow: const [
+        BoxShadow(
+          color: Color(0x18000000),
+          blurRadius: 14,
+          offset: Offset(0, 6),
+        ),
+      ],
+      sizeAdaptive: true,
+    );
+  }
+
+  /// High-curvature crystal-clear droplet lens settings for the active tab
+  /// indicator (`_UILiquidLensView`-style dome with real edge refraction,
+  /// crisp double specular rim, and subtle prismatic dispersion).
+  static LiquidGlassSettings indicatorSettings(
+    BuildContext context, {
+    double? thickness,
+    double? refractiveIndex,
+    double? chromaticAberration,
+  }) {
+    final ctrl = LiquidGlassController.maybe;
+    return LiquidGlassSettings(
+      glassColor: const Color(0x00FFFFFF),
+      bodyMode: GlassBodyMode.clear,
+      blur: 0.0,
+      frost: 0.0,
+      saturation: 1.12,
+      thickness: thickness ?? ctrl?.lensThickness.value ?? 36.0,
+      refractiveIndex:
+          refractiveIndex ?? ctrl?.lensRefractiveIndex.value ?? 1.30,
+      lensModel: GlassLensModel.paraxial,
+      lightAngle: math.pi / 2,
+      lightIntensity: 0.22,
+      ambientStrength: 0.05,
+      fresnelStrength: 0.45,
+      chromaticAberration:
+          chromaticAberration ?? ctrl?.lensChromaticAberration.value ?? 0.14,
+      edgeAbsorption: 0.0,
+      rimShade: 1.0,
+      rimShadeEnds: 0.45,
+      rimLight: ctrl?.lensRimLight.value ?? 1.45,
+      shadowElevation: 0,
+    );
+  }
+
+  /// Optical warp profile for the active droplet lens, scaled by
+  /// [LiquidGlassController.lensWarpStrength].
+  static IndicatorLensOptics indicatorLens() {
+    final ctrl = LiquidGlassController.maybe;
+    final w = ctrl?.lensWarpStrength.value ?? 1.0;
+    if (w <= 0.01) return IndicatorLensOptics.disabled;
+    return IndicatorLensOptics(
+      contentDisplacement: -19.0 * w,
+      contentBevel: 12.5,
+      backdropDisplacement: 11.5 * w,
+      backdropBevel: 38.0,
+      ovalization: 0.55,
+      aberration: 3.0 * w,
+      aberrationBand: 14.0,
     );
   }
 
   /// Renders a refractive Liquid Glass surface using [AdaptiveGlass].
-  ///
-  /// Use [quality] = [GlassQuality.premium] only for persistent navigation
-  /// chrome, transient overlays (dialogs, sheets, toasts, menus), or hero
-  /// controls. Use [GlassQuality.standard] for standalone body pills/cards.
   static Widget surface({
     required BuildContext context,
     required Widget child,
@@ -86,9 +221,8 @@ class AnymeXGlass {
     Clip clipBehavior = Clip.antiAlias,
     bool platformViewBackdrop = false,
   }) {
-    final content = padding != null
-        ? Padding(padding: padding, child: child)
-        : child;
+    final content =
+        padding != null ? Padding(padding: padding, child: child) : child;
 
     final resolvedSettings = glassSettings ??
         settings(
@@ -98,10 +232,12 @@ class AnymeXGlass {
           tintColor: tintColor,
         );
 
+    final effectiveQuality = resolveQuality(quality);
+
     Widget glass = AdaptiveGlass(
       shape: LiquidRoundedSuperellipse(borderRadius: borderRadius),
       settings: resolvedSettings,
-      quality: quality,
+      quality: effectiveQuality,
       useOwnLayer: useOwnLayer,
       isInteractive: isInteractive,
       clipBehavior: clipBehavior,

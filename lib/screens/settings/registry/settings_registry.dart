@@ -147,6 +147,22 @@ abstract final class SettingsRegistry {
             'typography'
           ],
         ),
+        SettingItem(
+          title: 'Liquid Glass UI Settings',
+          category: 'Theme',
+          section: 'Wallpaper',
+          icon: HugeIcons.strokeRoundedBlur,
+          searchTags: [
+            'liquid glass',
+            'refraction',
+            'frost',
+            'blur',
+            'ios 27',
+            'morphe',
+            'specular',
+            'glass quality',
+          ],
+        ),
       ],
     ),
     SettingsCategory(
@@ -169,6 +185,23 @@ abstract final class SettingsRegistry {
             'navbar',
             'styles',
             'preview'
+          ],
+        ),
+        SettingItem(
+          title: 'Liquid Glass Nav Bar',
+          category: 'Interface & Layout',
+          section: 'Styling',
+          icon: Icons.lens_blur_rounded,
+          searchTags: [
+            'liquid glass',
+            'navbar',
+            'navigation bar',
+            'lens',
+            'droplet',
+            'refraction',
+            'frost',
+            'morphe',
+            'ios 27',
           ],
         ),
         SettingItem(

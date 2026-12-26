@@ -2,10 +2,12 @@ import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/screens/library/widgets/history_model.dart';
+import 'package:anymex/screens/settings/sub_settings/settings_liquid_glass.dart';
 import 'package:anymex/screens/settings/widgets/history_card_gate.dart';
 import 'package:anymex/screens/settings/widgets/history_card_selector.dart';
 import 'package:anymex/screens/settings/widgets/navbar_selector.dart';
 import 'package:anymex/utils/fallback/fallback_anime.dart';
+import 'package:anymex/utils/function.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_button.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_dialog.dart';
@@ -300,6 +302,16 @@ class _SettingsUiComponentsState extends State<SettingsUiComponents> {
                 value: settings.navBarCollapseAnimation,
                 style: currentTileStyle,
                 onChanged: (val) => settings.navBarCollapseAnimation = val,
+              ),
+              AnymeXTile(
+                icon: Icons.lens_blur_rounded,
+                title: 'Customize Liquid Glass Nav Bar',
+                subtitle:
+                    'Tune frost, refraction, droplet lens warp, overhang & presets',
+                style: currentTileStyle,
+                onTap: () => navigate(
+                  () => const SettingsLiquidGlass(initialTab: 1),
+                ),
               ),
             ],
           );
